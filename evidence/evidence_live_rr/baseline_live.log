@@ -1,0 +1,59 @@
+E03 | lost update with stale absolute write
+2026-11-26 19:30:15 +0700 | PostgreSQL 17.12 | READ COMMITTED
+T1 PID 24704 | T2 PID 24336
+T1> BEGIN
+    BEGIN
+T1> SELECT balance FROM lab_accounts WHERE id=1
+    [(150000,)]
+T2> BEGIN
+    BEGIN
+T2> SELECT balance FROM lab_accounts WHERE id=1
+    [(150000,)]
+T1> UPDATE lab_accounts SET balance=50000 WHERE id=1
+    UPDATE 1
+T1> UPDATE lab_accounts SET balance=balance+100000 WHERE id=2
+    UPDATE 1
+T1> COMMIT
+    COMMIT
+T2> UPDATE lab_accounts SET balance=50000 WHERE id=1
+    UPDATE 1
+T2> UPDATE lab_accounts SET balance=balance+100000 WHERE id=3
+    UPDATE 1
+T2> COMMIT
+    COMMIT
+Audit> SELECT id,balance FROM lab_accounts ORDER BY id
+    [(1, 50000), (2, 100000), (3, 100000)]
+Audit> SELECT sum(balance) FROM lab_accounts
+    [(Decimal('250000'),)]
+PASS reproduction: both COMMIT; total 150000 -> 250000
+E11 | conditional debit under row-lock contention
+2026-11-26 19:30:16 +0700 | PostgreSQL 17.12 | READ COMMITTED
+T1 PID 24432 | T2 PID 7680
+T1> BEGIN
+    BEGIN
+T2> BEGIN
+    BEGIN
+T1> UPDATE lab_accounts SET balance=balance-100000 WHERE id=1 AND balance>=100000
+    UPDATE 1
+T2 submits the same conditional UPDATE
+Observer: pg_blocking_pids(7680) = [24432]
+T1> UPDATE lab_accounts SET balance=balance+100000 WHERE id=2
+    UPDATE 1
+T1> COMMIT
+    COMMIT
+T2> UPDATE 0
+T2> ROLLBACK
+    ROLLBACK
+Audit> SELECT id,balance FROM lab_accounts ORDER BY id
+    [(1, 50000), (2, 100000), (3, 0)]
+Audit> SELECT sum(balance) FROM lab_accounts
+    [(Decimal('150000'),)]
+E02 / E08 / E09 | full schema integration
+2026-11-26 19:30:17 +0700 | PostgreSQL 17.12 | READ COMMITTED
+E02 5 PASS
+E08 5 PASS
+payload_conflict 5 PASS
+E09 5 PASS
+self_transfer 5 PASS
+zero_amount 5 PASS
+PASS 30 integration checks across V1-V5

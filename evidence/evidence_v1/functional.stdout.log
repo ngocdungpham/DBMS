@@ -1,0 +1,27 @@
+BEGIN
+DO
+ account_id | account_name | initial_balance | balance 
+------------+--------------+-----------------+---------
+          1 | Alice        |         1000.00 |  900.00
+          2 | Bob          |          500.00 |  600.00
+          3 | Carol        |          500.00 |  500.00
+(3 rows)
+
+ request_id | sender_id | receiver_id | amount |          created_at           
+------------+-----------+-------------+--------+-------------------------------
+ TEST-001   |         1 |           2 | 100.00 | 2026-11-26 16:46:12.454965+07
+(1 row)
+
+ROLLBACK
+ account_id | initial_balance | balance 
+------------+-----------------+---------
+          1 |         1000.00 | 1000.00
+          2 |          500.00 |  500.00
+          3 |          500.00 |  500.00
+(3 rows)
+
+ ledger_after_rollback 
+-----------------------
+                     0
+(1 row)
+

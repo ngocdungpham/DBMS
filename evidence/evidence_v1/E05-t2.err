@@ -1,0 +1,3 @@
+psql:C:/Users/IDEAPA~1/AppData/Local/Temp/nhom11-5ace6c23d9/E05-t2.sql:2: ERROR:  P0001: Insufficient funds
+CONTEXT:  PL/pgSQL function banking_lab.transfer(text,bigint,bigint,numeric) line 48 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3927

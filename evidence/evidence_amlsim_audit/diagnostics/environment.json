@@ -1,0 +1,16 @@
+{
+  "server_version": "17.12",
+  "max_connections": "100",
+  "shared_buffers": "128MB",
+  "fsync": "on",
+  "synchronous_commit": "on",
+  "deadlock_timeout": "100ms",
+  "statement_timeout": "10s",
+  "port": 55485,
+  "accounts": 1000,
+  "opening_balance": 1000000000,
+  "driver": "3.3.9",
+  "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+  "started_at": "2026-11-26 18:15:38 +0700",
+  "cluster": "disposable, localhost only"
+}

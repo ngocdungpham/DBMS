@@ -1,0 +1,9 @@
+/tmp/
+/output/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+test-auth.txt
+init-password.txt
+*.dump

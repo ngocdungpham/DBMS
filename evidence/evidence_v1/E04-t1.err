@@ -1,0 +1,6 @@
+psql:C:/Users/IDEAPA~1/AppData/Local/Temp/nhom11-5ace6c23d9/E04-t1.sql:2: ERROR:  40P01: deadlock detected
+DETAIL:  Process 21168 waits for ShareLock on transaction 87634; blocked by process 20568.
+Process 20568 waits for ShareLock on transaction 87633; blocked by process 21168.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (0,2) in relation "a"
+LOCATION:  DeadLockReport, deadlock.c:1135

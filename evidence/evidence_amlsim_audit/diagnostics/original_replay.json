@@ -1,0 +1,19 @@
+{
+  "requests": 117412,
+  "applied": 9977,
+  "insufficient_funds": 107435,
+  "elapsed_s": 24.837,
+  "business_rejection_pct": 91.5026,
+  "order": "strict TIMESTAMP then TX_ID, one client; no timestamp pacing; no funding changes",
+  "strategy": "V3 READ COMMITTED, autocommit per SELECT",
+  "s0": 27930657,
+  "s1": 27930657,
+  "drift": 0,
+  "negative": 0,
+  "mismatch": 0,
+  "bad_keys": 0,
+  "bad_ledger": 0,
+  "keys": 9977,
+  "commits": 9977,
+  "entries": 19954
+}

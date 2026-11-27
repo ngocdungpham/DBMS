@@ -1,0 +1,2 @@
+\set VERBOSITY verbose
+BEGIN; SELECT b FROM obs11.a WHERE id=1; SELECT pg_sleep(3); UPDATE obs11.a SET b=50000 WHERE id=1; UPDATE obs11.a SET b=b+100000 WHERE id=3; COMMIT;

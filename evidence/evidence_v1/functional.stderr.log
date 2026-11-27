@@ -1,0 +1,7 @@
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 1: basic transfer
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 2: duplicate request did not move money
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 3: reused request ID with different payload rejected
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 4: insufficient funds rejected; no partial ledger entry
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 5: self-transfer rejected
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 6: CHECK blocks negative balance
+psql:D:/Downloads/AMLSim/lab_sql/02_test_lab.sql:81: NOTICE:  PASS 7: conservation, nonnegative balances, exact ledger count

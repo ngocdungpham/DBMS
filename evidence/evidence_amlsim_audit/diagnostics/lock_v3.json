@@ -1,0 +1,277 @@
+{
+  "v": 3,
+  "source_pair": [
+    [
+      42,
+      50,
+      908,
+      56064,
+      0
+    ],
+    [
+      74,
+      908,
+      50,
+      1038,
+      0
+    ]
+  ],
+  "account_ids": [
+    50,
+    908
+  ],
+  "deadlock_timeout_ms": 700,
+  "sample_interval_ms_approx": 20,
+  "observer_samples": 2,
+  "blocked_observations": 1,
+  "two_way_blocking_snapshots": 0,
+  "outcomes": [
+    {
+      "session": 1,
+      "tx_id": 42,
+      "pid": 24904,
+      "status": "applied",
+      "sqlstate": ""
+    },
+    {
+      "session": 2,
+      "tx_id": 74,
+      "pid": 6012,
+      "status": "applied",
+      "sqlstate": ""
+    }
+  ],
+  "audit": {
+    "s0": 314204,
+    "s1": 314204,
+    "drift": 0,
+    "negative": 0,
+    "mismatch": 0,
+    "bad_keys": 0,
+    "bad_ledger": 0,
+    "keys": 2,
+    "commits": 2,
+    "entries": 4
+  },
+  "wait_edges": [
+    [
+      54.287,
+      6012,
+      [
+        24904
+      ],
+      "Lock",
+      "transactionid"
+    ]
+  ],
+  "snapshots": [
+    {
+      "t_ms": 32.306,
+      "activity": [
+        {
+          "pid": 6012,
+          "application_name": "amlsim_lock_V3_T2",
+          "state": "idle in transaction",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "blocking_pids": []
+        },
+        {
+          "pid": 24904,
+          "application_name": "amlsim_lock_V3_T1",
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "blocking_pids": []
+        }
+      ],
+      "locks": [
+        {
+          "pid": 6012,
+          "locktype": "virtualxid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts_pkey",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "transactionid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": "745"
+        },
+        {
+          "pid": 24904,
+          "locktype": "virtualxid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        }
+      ]
+    },
+    {
+      "t_ms": 54.287,
+      "activity": [
+        {
+          "pid": 6012,
+          "application_name": "amlsim_lock_V3_T2",
+          "state": "active",
+          "wait_event_type": "Lock",
+          "wait_event": "transactionid",
+          "blocking_pids": [
+            24904
+          ]
+        },
+        {
+          "pid": 24904,
+          "application_name": "amlsim_lock_V3_T1",
+          "state": "idle in transaction",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "blocking_pids": []
+        }
+      ],
+      "locks": [
+        {
+          "pid": 6012,
+          "locktype": "transactionid",
+          "mode": "ShareLock",
+          "granted": false,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": "745"
+        },
+        {
+          "pid": 6012,
+          "locktype": "relation",
+          "mode": "RowExclusiveLock",
+          "granted": true,
+          "relation": "full11.request_keys",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 6012,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts_pkey",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 6012,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 6012,
+          "locktype": "transactionid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": "746"
+        },
+        {
+          "pid": 6012,
+          "locktype": "tuple",
+          "mode": "AccessExclusiveLock",
+          "granted": true,
+          "relation": "full11.accounts",
+          "page": 0,
+          "tuple": 1,
+          "transactionid": null
+        },
+        {
+          "pid": 6012,
+          "locktype": "virtualxid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "relation",
+          "mode": "RowShareLock",
+          "granted": true,
+          "relation": "full11.accounts_pkey",
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        },
+        {
+          "pid": 24904,
+          "locktype": "transactionid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": "745"
+        },
+        {
+          "pid": 24904,
+          "locktype": "virtualxid",
+          "mode": "ExclusiveLock",
+          "granted": true,
+          "relation": null,
+          "page": null,
+          "tuple": null,
+          "transactionid": null
+        }
+      ]
+    }
+  ]
+}

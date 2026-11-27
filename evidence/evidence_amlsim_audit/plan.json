@@ -1,0 +1,32 @@
+{
+  "sample_size": 10000,
+  "repetitions": 3,
+  "clients": [
+    16,
+    64
+  ],
+  "variants": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "warmup_requests": 256,
+  "seed_by_rep": [
+    20261127,
+    20261128,
+    20261129
+  ],
+  "full_variants": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "full_clients": 16,
+  "max_attempts": 3,
+  "phase_order": "full trace first, then sampled matrix; warmup separate reset",
+  "sampling": "uniform sample without replacement for each repetition, sorted by simulation step and TX_ID; identical request set across all variants and client counts in a repetition"
+}

@@ -1,0 +1,192 @@
+Initializing disposable local PostgreSQL cluster (no existing database modified).
+
+E12_RC | READ COMMITTED
+2026-11-26 19:25:20 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T1 backend PID=25484; T2 backend PID=13960
+T1> BEGIN ISOLATION LEVEL READ COMMITTED
+    BEGIN
+T2> BEGIN ISOLATION LEVEL READ COMMITTED
+    BEGIN
+T1> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T1> SELECT full11.move(5,'6d91fb69-5510-5dfd-a092-7b5bbcad8f9f',1,2,100000)
+    [('applied',)]
+T1> COMMIT
+    COMMIT
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(50000,)]
+T2> SELECT full11.move(5,'412191b4-2af3-5ae3-a6c3-176dca135f05',1,3,100000)
+    ERROR P0001: insufficient funds
+T2> ROLLBACK
+    ROLLBACK
+CAPTURE E12_RC_conflict: Captured terminal window: 1028 x 699
+
+E12_RC | fresh transaction and audit
+2026-11-26 19:25:22 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T2> BEGIN ISOLATION LEVEL READ COMMITTED
+    BEGIN
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(50000,)]
+T2> SELECT full11.move(5,'412191b4-2af3-5ae3-a6c3-176dca135f05',1,3,100000)
+    ERROR P0001: insufficient funds
+T2> ROLLBACK
+    ROLLBACK
+T1> BEGIN ISOLATION LEVEL READ COMMITTED
+    BEGIN
+T1> SELECT full11.move(5,'6d91fb69-5510-5dfd-a092-7b5bbcad8f9f',1,2,100000)
+    [('already_processed',)]
+T1> COMMIT
+    COMMIT
+Audit> SELECT id,balance FROM full11.accounts ORDER BY id
+    [(1, 50000), (2, 100000), (3, 0)]
+Audit: {'s0': 150000, 's1': 150000, 'drift': 0, 'negative': 0, 'mismatch': 0, 'bad_keys': 0, 'bad_ledger': 0, 'keys': 1, 'commits': 1, 'entries': 2}
+CAPTURE E12_RC_audit: Captured terminal window: 1028 x 699
+
+E12_RR | REPEATABLE READ
+2026-11-26 19:25:23 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T1 backend PID=11740; T2 backend PID=25280
+T1> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T2> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T1> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T1> SELECT full11.move(5,'33234d24-bcde-5029-a797-e4c541f99624',1,2,100000)
+    [('applied',)]
+T1> COMMIT
+    COMMIT
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T2> SELECT full11.move(5,'6b113d25-d7ab-582b-8816-8231625b741c',1,3,100000)
+    ERROR 40001: could not serialize access due to concurrent update
+T2> ROLLBACK
+    ROLLBACK
+CAPTURE E12_RR_conflict: Captured terminal window: 1028 x 699
+
+E12_RR | fresh transaction and audit
+2026-11-26 19:25:25 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T2> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(50000,)]
+T2> SELECT full11.move(5,'6b113d25-d7ab-582b-8816-8231625b741c',1,3,100000)
+    ERROR P0001: insufficient funds
+T2> ROLLBACK
+    ROLLBACK
+T1> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T1> SELECT full11.move(5,'33234d24-bcde-5029-a797-e4c541f99624',1,2,100000)
+    [('already_processed',)]
+T1> COMMIT
+    COMMIT
+Audit> SELECT id,balance FROM full11.accounts ORDER BY id
+    [(1, 50000), (2, 100000), (3, 0)]
+Audit: {'s0': 150000, 's1': 150000, 'drift': 0, 'negative': 0, 'mismatch': 0, 'bad_keys': 0, 'bad_ledger': 0, 'keys': 1, 'commits': 1, 'entries': 2}
+CAPTURE E12_RR_audit: Captured terminal window: 1028 x 699
+
+E12_SER | SERIALIZABLE
+2026-11-26 19:25:26 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T1 backend PID=14928; T2 backend PID=22760
+T1> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T2> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T1> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T1> SELECT full11.move(5,'167210fa-8f3a-55e3-8d1e-7ce70e7b41b7',1,2,100000)
+    [('applied',)]
+T1> COMMIT
+    COMMIT
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(150000,)]
+T2> SELECT full11.move(5,'e79aeeaa-ce78-5811-83a7-021c044924c7',1,3,100000)
+    ERROR 40001: could not serialize access due to read/write dependencies among transactions
+T2> ROLLBACK
+    ROLLBACK
+CAPTURE E12_SER_conflict: Captured terminal window: 1028 x 699
+
+E12_SER | fresh transaction and audit
+2026-11-26 19:25:27 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T2> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T2> SELECT balance FROM full11.accounts WHERE id=1
+    [(50000,)]
+T2> SELECT full11.move(5,'e79aeeaa-ce78-5811-83a7-021c044924c7',1,3,100000)
+    ERROR P0001: insufficient funds
+T2> ROLLBACK
+    ROLLBACK
+T1> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T1> SELECT full11.move(5,'167210fa-8f3a-55e3-8d1e-7ce70e7b41b7',1,2,100000)
+    [('already_processed',)]
+T1> COMMIT
+    COMMIT
+Audit> SELECT id,balance FROM full11.accounts ORDER BY id
+    [(1, 50000), (2, 100000), (3, 0)]
+Audit: {'s0': 150000, 's1': 150000, 'drift': 0, 'negative': 0, 'mismatch': 0, 'bad_keys': 0, 'bad_ledger': 0, 'keys': 1, 'commits': 1, 'entries': 2}
+CAPTURE E12_SER_audit: Captured terminal window: 1028 x 699
+
+E13_RR | REPEATABLE READ | additional aggregate reserve invariant
+2026-11-26 19:25:29 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T1 backend PID=18444; T2 backend PID=11948
+T1> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T2> BEGIN ISOLATION LEVEL REPEATABLE READ
+    BEGIN
+T1> SELECT sum(balance) FROM reserve_demo WHERE id IN (1,2)
+    [(200,)]
+T2> SELECT sum(balance) FROM reserve_demo WHERE id IN (1,2)
+    [(200,)]
+Business rule: reserve sum >= 100. Both independently approve 100.
+T1> UPDATE reserve_demo SET balance=balance-100 WHERE id=1
+    UPDATE 1
+T1> UPDATE reserve_demo SET balance=balance+100 WHERE id=3
+    UPDATE 1
+T2> UPDATE reserve_demo SET balance=balance-100 WHERE id=2
+    UPDATE 1
+T2> UPDATE reserve_demo SET balance=balance+100 WHERE id=4
+    UPDATE 1
+T1> COMMIT
+    COMMIT
+T2> COMMIT
+    COMMIT
+Audit> SELECT sum(balance),sum(balance) FILTER (WHERE id IN (1,2)) FROM reserve_demo
+    [(200, 0)]
+Total=200; reserve=0; reserve rule satisfied=False
+CAPTURE E13_RR: Captured terminal window: 1028 x 699
+
+E13_SER | SERIALIZABLE | additional aggregate reserve invariant
+2026-11-26 19:25:30 +0700 | PostgreSQL 17.12 | 127.0.0.1:55485
+T1 backend PID=17480; T2 backend PID=8820
+T1> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T2> BEGIN ISOLATION LEVEL SERIALIZABLE
+    BEGIN
+T1> SELECT sum(balance) FROM reserve_demo WHERE id IN (1,2)
+    [(200,)]
+T2> SELECT sum(balance) FROM reserve_demo WHERE id IN (1,2)
+    [(200,)]
+Business rule: reserve sum >= 100. Both independently approve 100.
+T1> UPDATE reserve_demo SET balance=balance-100 WHERE id=1
+    UPDATE 1
+T1> UPDATE reserve_demo SET balance=balance+100 WHERE id=3
+    UPDATE 1
+T2> UPDATE reserve_demo SET balance=balance-100 WHERE id=2
+    UPDATE 1
+T2> UPDATE reserve_demo SET balance=balance+100 WHERE id=4
+    UPDATE 1
+T1> COMMIT
+    COMMIT
+T2> COMMIT
+    ERROR 40001: could not serialize access due to read/write dependencies among transactions
+Audit> SELECT sum(balance),sum(balance) FILTER (WHERE id IN (1,2)) FROM reserve_demo
+    [(200, 100)]
+Total=200; reserve=100; reserve rule satisfied=True
+CAPTURE E13_SER: Captured terminal window: 1028 x 699
+PASS: all 5 deterministic scenarios; evidence saved.

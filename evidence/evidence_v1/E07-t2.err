@@ -1,0 +1,2 @@
+psql:C:/Users/IDEAPA~1/AppData/Local/Temp/nhom11-5ace6c23d9/E07-t2.sql:2: ERROR:  40001: could not serialize access due to concurrent update
+LOCATION:  ExecUpdate, nodeModifyTable.c:2425

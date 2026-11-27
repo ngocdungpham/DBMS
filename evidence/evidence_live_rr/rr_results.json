@@ -1,0 +1,67 @@
+[
+  {
+    "case": "E12_RC",
+    "isolation": "READ COMMITTED",
+    "t2_snapshot": 50000,
+    "first_sqlstate": "P0001",
+    "fresh_sqlstate": "P0001",
+    "s0": 150000,
+    "s1": 150000,
+    "drift": 0,
+    "negative": 0,
+    "mismatch": 0,
+    "bad_keys": 0,
+    "bad_ledger": 0,
+    "keys": 1,
+    "commits": 1,
+    "entries": 2
+  },
+  {
+    "case": "E12_RR",
+    "isolation": "REPEATABLE READ",
+    "t2_snapshot": 150000,
+    "first_sqlstate": "40001",
+    "fresh_sqlstate": "P0001",
+    "s0": 150000,
+    "s1": 150000,
+    "drift": 0,
+    "negative": 0,
+    "mismatch": 0,
+    "bad_keys": 0,
+    "bad_ledger": 0,
+    "keys": 1,
+    "commits": 1,
+    "entries": 2
+  },
+  {
+    "case": "E12_SER",
+    "isolation": "SERIALIZABLE",
+    "t2_snapshot": 150000,
+    "first_sqlstate": "40001",
+    "fresh_sqlstate": "P0001",
+    "s0": 150000,
+    "s1": 150000,
+    "drift": 0,
+    "negative": 0,
+    "mismatch": 0,
+    "bad_keys": 0,
+    "bad_ledger": 0,
+    "keys": 1,
+    "commits": 1,
+    "entries": 2
+  },
+  {
+    "case": "E13_RR",
+    "isolation": "REPEATABLE READ",
+    "sqlstate": null,
+    "total": 200,
+    "reserve": 0
+  },
+  {
+    "case": "E13_SER",
+    "isolation": "SERIALIZABLE",
+    "sqlstate": "40001",
+    "total": 200,
+    "reserve": 100
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "server_version": "17.12",
+  "max_connections": "100",
+  "shared_buffers": "128MB",
+  "fsync": "on",
+  "synchronous_commit": "on",
+  "deadlock_timeout": "100ms",
+  "statement_timeout": "10s",
+  "port": 55484,
+  "accounts": 1000,
+  "driver": "3.3.9",
+  "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+  "started_at": "2026-11-26 18:08:42 +0700",
+  "cluster": "disposable, localhost only",
+  "opening_balance_total_minor": 250343209172,
+  "dataset": "AMLSim"
+}

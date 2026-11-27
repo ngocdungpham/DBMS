@@ -1,0 +1,25 @@
+{
+  "source": "IBM AMLSim 1Kvertices-100Kedges mirror",
+  "source_url": "https://huggingface.co/dingyiz/AMLSim/tree/27951866ae479ea394d9e348c2823401402564f7/sample_data/1Kvertices-100Kedges",
+  "original_dropbox_checksum_verified": false,
+  "sha256": {
+    "accounts.csv": "5b2297af74dd6f27735615c779fb9791033e6534c5b2878bb6841f0d279dcdd4",
+    "transactions.csv": "2ba707070f3444661700867ec855cec8a6f868253fd4980ffa9915023bda15fd",
+    "alerts.csv": "426b374f7f5220ad028b24727de199ac8581a12695abb81cb6fa2aa726052875"
+  },
+  "accounts": 1000,
+  "raw_requests": 117533,
+  "valid_requests": 117412,
+  "rejected": {
+    "non_positive_amount": 3,
+    "self_transfer": 118
+  },
+  "unit": "1/100 of original dataset monetary unit; exact integer conversion; currency unspecified",
+  "original_opening_total_minor": 27930657,
+  "funded_opening_total_minor": 250343209172,
+  "accounts_adjusted": 1000,
+  "funding_rule": "max(original opening, sum of valid outgoing amounts across full trace)",
+  "id_rule": "UUID(int=TX_ID), reversible; original integer TX_ID retained in every log",
+  "order_rule": "sort by simulation step then TX_ID; round-robin partition among clients; no enforced global order or simulated time pacing",
+  "original_exceeds_opening": 3925
+}

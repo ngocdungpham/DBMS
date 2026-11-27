@@ -1,0 +1,53 @@
+{
+  "database": "banking_concurrency",
+  "imported_at": "2026-11-26T08:35:04.253741+00:00",
+  "source_url": "https://huggingface.co/dingyiz/AMLSim/tree/27951866ae479ea394d9e348c2823401402564f7/sample_data/1Kvertices-100Kedges",
+  "ibm_original_checksum_verified": false,
+  "source_path": "D:\\Downloads\\AMLSim\\1Kvertices-100Kedges",
+  "source_files": [
+    {
+      "filename": "accounts.csv",
+      "sha256": "5b2297af74dd6f27735615c779fb9791033e6534c5b2878bb6841f0d279dcdd4",
+      "bytes": 30700,
+      "rows": 1000
+    },
+    {
+      "filename": "transactions.csv",
+      "sha256": "2ba707070f3444661700867ec855cec8a6f868253fd4980ffa9915023bda15fd",
+      "bytes": 5058254,
+      "rows": 117533
+    },
+    {
+      "filename": "alerts.csv",
+      "sha256": "426b374f7f5220ad028b24727de199ac8581a12695abb81cb6fa2aa726052875",
+      "bytes": 8364,
+      "rows": 175
+    }
+  ],
+  "raw_accounts": 1000,
+  "raw_transactions": 117533,
+  "raw_alerts": 175,
+  "normalized_accounts": 1000,
+  "normalized_requests": 117412,
+  "rejected_requests": 121,
+  "rejection_reasons": {
+    "non_positive_amount": 3,
+    "self_transfer": 118
+  },
+  "successful_transfers": 0,
+  "opening_balance_total": "279306.57",
+  "negative_balances": 0,
+  "orphan_requests": 0,
+  "unclassified_source_rows": 0,
+  "duplicate_classifications": 0,
+  "requests_exceeding_sender_opening_balance": 3925,
+  "alert_mismatches": 0,
+  "rules": [
+    "No source CSV modified",
+    "Keep source account IDs, transaction IDs, amounts and steps unchanged",
+    "Exclude nonpositive amounts and self-transfers from requests only; preserve them in staging and audit",
+    "Do not exclude requests merely exceeding opening balances",
+    "Source fraud labels are retained, not a filter",
+    "Do not treat requests as committed transfers"
+  ]
+}
