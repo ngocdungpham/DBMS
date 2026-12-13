@@ -1,27 +1,50 @@
-# Nhom 11 - PostgreSQL concurrent banking transfers
+# Nhóm 11 · Chuyển tiền đồng thời trên PostgreSQL
 
-## Evidence
-- evidence_v1: original pgbench SQL scripts, 90 runs, raw transaction logs, stdout, audit CSV, functional and concurrency logs, AMLSim import report.
-- evidence_v2: schema_full.sql, run_full.py, 15 measured runs on four tables, 30 functional checks, per-request CSV, original_audit.json and full_verified.json.
-- SHA256SUMS.txt records file integrity. The original data are unchanged.
+## Nội dung bộ minh chứng
 
-## Reproduce
-Use Windows with PostgreSQL Server 17 (17.12 for the reported experiments), Python 3.13.17 and psycopg 3.3.9. Do NOT run on the existing production or personal database. The Python script creates a new password-protected SCRAM localhost cluster on port 55482 in a temporary folder, and stops it in finally. Check that port is free before execution. It generates a new random password on each launch; no password is included in evidence. The tool's account must be allowed to create and run the cluster. If PostgreSQL is installed elsewhere, change PG in run_full.py. Do not run other workloads during measurement. Reproduction is performed on a COPY to preserve original evidence.
+- [evidence_v1](evidence_v1/) gồm các kịch bản SQL gốc dùng với pgbench, kết quả 90 lần đo, nhật ký giao dịch thô, đầu ra chuẩn, tệp CSV đối soát, nhật ký kiểm thử chức năng và xử lý đồng thời, cùng báo cáo nhập dữ liệu AMLSim.
+- [evidence_v2](evidence_v2/) gồm `schema_full.sql`, `run_full.py`, kết quả 15 lần đo trên lược đồ bốn bảng, 30 ca kiểm thử chức năng, dữ liệu CSV chi tiết theo từng yêu cầu, `original_audit.json` và `full_verified.json`.
+- [SHA256SUMS.txt](SHA256SUMS.txt) lưu mã băm để kiểm tra tính toàn vẹn của các tệp. Dữ liệu gốc được giữ nguyên.
 
-PowerShell:
-  python -m pip install "psycopg[binary]==3.3.9"
-  Copy-Item evidence_v2 evidence_replay -Recurse
-  Set-Location evidence_replay
-  python run_full.py --seconds 5 --warmup 2 --reps 3 --clients 16 --workloads 2
-  python verify_full.py
+## Tái lập thực nghiệm
 
-The measured workload is synthetic and controlled. Every measured run resets all four tables; W2 targets 10 hot accounts with 80% probability. The runner uses closed-loop clients, stable UUID per request, at most 3 attempts, retry for 40001/40P01, and jitter backoff. Timing includes retries and final failures. Assertions compare all committed rows and both ledger entries. The original benchmark uses pgbench and bench11; it is NOT the same schema or client and must not be pooled with the new results. To replay it follow evidence_v1/README.txt on a fresh cluster at 55481. The old scripts expect a locally provided test-auth.txt (not distributed); never put credentials in the archive.
+**Chỉ chạy trên bản sao của bộ minh chứng. Tuyệt đối không dùng cơ sở dữ liệu cá nhân hoặc cơ sở dữ liệu đang phục vụ hệ thống thực tế.**
 
-## Verify recorded evidence without running PostgreSQL
-From evidence_v2, run:
-  python verify_full.py
-  python verify_original.py --old ../evidence_v1
-The second command recalculates performance metrics and request counts from raw pgbench logs. Original integrity audit fields are recorded by the original script; they are not independently reconstructable from latency logs. To also compare local AMLSim file hashes, pass --data with the directory containing accounts.csv, transactions.csv, alerts.csv. The mirror commit is pinned in import_report.json. Source: https://github.com/IBM/AMLSim and https://huggingface.co/dingyiz/AMLSim/tree/27951866ae479ea394d9e348c2823401402564f7/sample_data/1Kvertices-100Kedges. The original Dropbox checksum was not available for comparison. AMLSim was prepared but not used for performance measurements.
+Sử dụng Windows, PostgreSQL Server 17 (nhóm dùng phiên bản 17.12), Python 3.13.17 và psycopg 3.3.9. Nếu PostgreSQL được cài ở vị trí khác, hãy sửa đường dẫn `PG` trong bản sao của `run_full.py`. Tài khoản chạy chương trình cần có quyền tạo và khởi động cụm PostgreSQL.
 
-## Submission
-Submit the report PDF and this evidence archive together. The archive has not been published to GitHub/SharePoint; upload it to the course folder and verify the teacher has access. Never upload passwords or the temporary cluster data.
+Kiểm tra cổng `55482` còn trống trước khi chạy. Chương trình Python tạo một cụm PostgreSQL mới trong thư mục tạm, chỉ nhận kết nối từ `localhost` và dùng cơ chế xác thực SCRAM. Mỗi lần chạy, chương trình tạo một mật khẩu ngẫu nhiên mới và dừng cụm trong khối `finally`. Bộ minh chứng không chứa mật khẩu. Trong lúc đo, tránh chạy các tác vụ khác.
+
+Mở PowerShell tại thư mục chứa `evidence_v2` và chạy các lệnh sau.
+
+```powershell
+python -m pip install "psycopg[binary]==3.3.9"
+Copy-Item evidence_v2 evidence_replay -Recurse
+Set-Location evidence_replay
+python run_full.py --seconds 5 --warmup 2 --reps 3 --clients 16 --workloads 2
+python verify_full.py
+```
+
+### Cách tạo tải và đo hiệu năng
+
+Nhóm dùng tải tự sinh có kiểm soát. Trước mỗi lần đo, chương trình đặt lại cả bốn bảng. Với kịch bản W2, xác suất chọn một tài khoản trong nhóm 10 tài khoản có tần suất truy cập cao là 80%.
+
+Mỗi máy khách chờ yêu cầu trước hoàn tất rồi mới gửi yêu cầu tiếp theo. Mỗi yêu cầu giữ nguyên UUID qua tối đa 3 lần thực hiện, kể cả lần đầu. Khi gặp lỗi `40001` hoặc `40P01`, chương trình chờ một khoảng thời gian có độ trễ ngẫu nhiên rồi thử lại. Thời gian đo bao gồm cả các lần thử lại và những yêu cầu cuối cùng vẫn thất bại. Chương trình đối chiếu tất cả các hàng đã ghi nhận và cả hai bút toán của từng giao dịch.
+
+Đợt đo ban đầu dùng pgbench và lược đồ `bench11`. Hai đợt đo khác nhau về lược đồ và chương trình gửi yêu cầu, vì vậy cần báo cáo kết quả riêng. Để tái lập đợt đầu, hãy làm theo [hướng dẫn của đợt đo ban đầu](evidence_v1/README.txt) trên một cụm mới dùng cổng `55481`. Các kịch bản này cần tệp `test-auth.txt` do người chạy tự tạo trên máy. Không đưa tệp này hoặc bất kỳ thông tin đăng nhập nào vào gói minh chứng.
+
+## Kiểm chứng kết quả đã lưu khi không chạy PostgreSQL
+
+Từ thư mục `evidence_v2`, chạy hai lệnh sau.
+
+```powershell
+python verify_full.py
+python verify_original.py --old ../evidence_v1
+```
+
+Lệnh thứ hai tính lại các chỉ số hiệu năng và số lượng yêu cầu từ nhật ký thô của pgbench. Kịch bản ban đầu đã ghi lại các trường kiểm tra tính toàn vẹn. Chỉ dựa vào nhật ký độ trễ thì không thể tái dựng độc lập các trường này.
+
+Để đối chiếu thêm mã băm của dữ liệu AMLSim trên máy, truyền cho tùy chọn `--data` đường dẫn đến thư mục chứa `accounts.csv`, `transactions.csv` và `alerts.csv`. Tệp `import_report.json` ghi mã phiên bản cố định của [bản sao trên Hugging Face](https://huggingface.co/dingyiz/AMLSim/tree/27951866ae479ea394d9e348c2823401402564f7/sample_data/1Kvertices-100Kedges). Dữ liệu có nguồn từ [IBM AMLSim](https://github.com/IBM/AMLSim). Nhóm không có mã băm của bản gốc trên Dropbox để đối chiếu. Trong hai đợt đo tải tự sinh này, nhóm đã chuẩn bị dữ liệu AMLSim nhưng chưa dùng để đo hiệu năng.
+
+## Nộp bài
+
+Nộp báo cáo PDF cùng gói minh chứng. Tại thời điểm lập hướng dẫn gốc, nhóm chưa đăng gói này lên GitHub hoặc SharePoint. Khi nộp bài, hãy tải gói lên thư mục của môn học và kiểm tra quyền truy cập của giảng viên. Không tải lên mật khẩu hoặc dữ liệu của cụm PostgreSQL tạm.
